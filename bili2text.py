@@ -296,8 +296,10 @@ def main():
                     help="只下载视频封面图(不下视频/音频,不转写)")
     ap.add_argument("--ocr", action="store_true",
                     help="识别视频画面中的文字(逐秒抽帧 PaddleOCR),输出 *_ocr.txt")
-    ap.add_argument("--ocr-fps", type=float, default=1.0,
-                    help="OCR 抽帧频率,每秒多少帧(默认 1)")
+    ap.add_argument("--ocr-interval", type=float, default=1.0,
+                    help="OCR 抽帧间隔,每多少秒抽一帧(默认 1.0,即一秒一张;设 0.5 则每秒 2 张)")
+    ap.add_argument("--ocr-fps", type=float, default=None,
+                    help="OCR 抽帧频率,每秒多少帧(默认由 --ocr-interval 决定;两者都设时优先用 fps)")
     ap.add_argument("--ocr-no-dedup", action="store_true",
                     help="OCR 不合并连续相同帧,逐秒输出")
     ap.add_argument("--ocr-lang", default="ch",
@@ -317,7 +319,9 @@ def main():
             video = download_video(args.url, args.outdir, quiet=args.quiet)
             if not args.quiet:
                 print(f"[done] 视频: {video}")
-            txt = ocr_video(video, args.outdir, fps=args.ocr_fps,
+            # 间隔秒数 -> fps;显式给了 --ocr-fps 时优先用 fps
+            fps = args.ocr_fps if args.ocr_fps is not None else 1.0 / args.ocr_interval
+            txt = ocr_video(video, args.outdir, fps=fps,
                             dedup=not args.ocr_no_dedup,
                             lang=args.ocr_lang, model=args.ocr_model,
                             quiet=args.quiet)

@@ -43,8 +43,9 @@ cd ~/.openclaw/workspace/bili2text && \
 | `--no-timestamps` | 关 | 输出纯文本不带时间戳 |
 | `--quiet` | 关 | 静默模式 |
 | `--cover` | 关 | **只下载视频封面图**（yt-dlp 原生 writethumbnail+skip_download，不下视频/音频，秒完成） |
-| `--ocr` | 关 | **画面文字识别模式**：逐秒抽帧 PaddleOCR，输出 `*_ocr.txt` |
-| `--ocr-fps` | `1` | OCR 每秒抽几帧（字幕场景 1 足够） |
+| `--ocr` | 关 | **画面文字识别模式**：抽帧 PaddleOCR，输出 `*_ocr.txt` |
+| `--ocr-interval` | `1.0` | OCR 抽帧间隔秒数：默认 1.0（一秒一张），设 `0.5` 则每秒 2 张（卡点短视频/字幕切得快时用） |
+| `--ocr-fps` | 由 interval 决定 | OCR 每秒抽几帧（旧参数，与 `--ocr-interval` 二选一；两者都设时优先 fps） |
 | `--ocr-no-dedup` | 关 | OCR 不合并连续相同帧，逐秒输出 |
 | `--ocr-lang` | `ch` | OCR 识别语言（ch/en 等） |
 | `--ocr-model` | `mobile` | mobile(快,PP-OCRv4) / medium(准,慢,PP-OCRv6) |
