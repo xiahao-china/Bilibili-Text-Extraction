@@ -5,8 +5,10 @@ description: "B站视频转MP3+文字稿：yt-dlp下载、ffmpeg抽音频、fast
 
 # bili2text — B站视频 → MP3 + 文字稿 / 画面文字识别(OCR)
 
-把 B 站视频转成 MP3 音频和带时间戳的文字稿(TXT)，或逐秒抽帧识别画面文字(字幕)。
+把 B 站视频转成 MP3 音频和带时间戳的文字稿(TXT)，或逐秒抽帧识别画面文字(字幕)，或直接下载视频封面图。
 链路：yt-dlp 下载 → ffmpeg 抽音频/抽帧 → faster-whisper 语音转写 / PaddleOCR 画面识别。
+
+**封面图能力（原生支持，零额外依赖）**：yt-dlp 原生 `writethumbnail + skip_download`，实测 B 站封面为 1600x1000 JPG，秒下；无需下载视频/音频本体。用 `--cover` 参数即可。
 
 本目录即完整 skill 项目：`SKILL.md`（本文件）+ `bili2text.py`（主脚本）+ `requirements.txt` + `README.md`。
 
@@ -40,6 +42,7 @@ cd ~/.openclaw/workspace/bili2text && \
 | `--no-vad` | 关 | 纯音乐/嘈杂场景必须加（否则 VAD 滤光内容输出空 TXT） |
 | `--no-timestamps` | 关 | 输出纯文本不带时间戳 |
 | `--quiet` | 关 | 静默模式 |
+| `--cover` | 关 | **只下载视频封面图**（yt-dlp 原生 writethumbnail+skip_download，不下视频/音频，秒完成） |
 | `--ocr` | 关 | **画面文字识别模式**：逐秒抽帧 PaddleOCR，输出 `*_ocr.txt` |
 | `--ocr-fps` | `1` | OCR 每秒抽几帧（字幕场景 1 足够） |
 | `--ocr-no-dedup` | 关 | OCR 不合并连续相同帧，逐秒输出 |
@@ -61,6 +64,7 @@ cd ~/.openclaw/workspace/bili2text && \
    要画面字幕时加 `--ocr`（输出 `*_ocr.txt`，与语音稿互补）。
 3. **读取结果**：`output/<视频名>/` 下有同名 `.mp3` + `.txt`（语音，带时间戳 `[00:01:04] 文本`）；`--ocr` 时另有 `*_ocr.txt`（画面文字）。
 4. **汇报**：给用户摘要（视频时长、文本行数、输出路径），附上 txt 关键内容；如需发文件用 `MEDIA:` 附 mp3/txt 路径。
+5. **封面图**（用户要求时）：`--cover` 只下封面（jpg），不占空间；可与转写分开跑。
 
 > 注：`--ocr` 模式下载的是完整视频（不转音频），文件较大；语音模式只留 MP3。
 

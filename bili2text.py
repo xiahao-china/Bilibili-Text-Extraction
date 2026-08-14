@@ -119,6 +119,33 @@ def format_ts(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 
+def download_cover(url: str, outdir: str, quiet: bool = False) -> str:
+    """用 yt-dlp 只下载视频封面图(不下视频/音频),返回图片路径。
+
+    yt-dlp 原生支持 writethumbnail + skip_download,实测 B 站封面
+    为 1600x1000 的 JPG,秒下,无额外依赖。
+    """
+    import glob
+
+    os.makedirs(outdir, exist_ok=True)
+    ydl_opts = {
+        "outtmpl": os.path.join(outdir, "%(title)s.%(ext)s"),
+        "skip_download": True,      # 不下载视频本体
+        "writethumbnail": True,     # 只写封面图
+        "quiet": quiet,
+        "no_warnings": quiet,
+        "noplaylist": True,
+    }
+    with YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        base = os.path.splitext(ydl.prepare_filename(info))[0]
+    imgs = [p for p in glob.glob(base + ".*")
+            if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+    if not imgs:
+        raise RuntimeError(f"封面下载失败:未找到 {base}.* 图片")
+    return imgs[0]
+
+
 def download_video(url: str, outdir: str, quiet: bool = False) -> str:
     """下载 B 站视频并保留原文件(OCR 用),返回视频文件路径。"""
     os.makedirs(outdir, exist_ok=True)
@@ -265,6 +292,8 @@ def main():
                     help="输出纯文本,不带时间戳")
     ap.add_argument("--no-vad", action="store_true",
                     help="关闭静音段过滤(音乐/嘈杂场景用;默认开启可提速去幻觉)")
+    ap.add_argument("--cover", action="store_true",
+                    help="只下载视频封面图(不下视频/音频,不转写)")
     ap.add_argument("--ocr", action="store_true",
                     help="识别视频画面中的文字(逐秒抽帧 PaddleOCR),输出 *_ocr.txt")
     ap.add_argument("--ocr-fps", type=float, default=1.0,
@@ -280,7 +309,11 @@ def main():
     args = ap.parse_args()
 
     try:
-        if args.ocr:
+        if args.cover:
+            cover = download_cover(args.url, args.outdir, quiet=args.quiet)
+            if not args.quiet:
+                print(f"[done] 封面: {cover}")
+        elif args.ocr:
             video = download_video(args.url, args.outdir, quiet=args.quiet)
             if not args.quiet:
                 print(f"[done] 视频: {video}")
@@ -295,8 +328,8 @@ def main():
             txt = transcribe(mp3, args.model, args.lang, not args.no_timestamps,
                              args.device, args.compute_type, quiet=args.quiet,
                              use_vad=not args.no_vad)
-        if not args.quiet:
-            print(f"[done] 文稿: {txt}")
+            if not args.quiet:
+                print(f"[done] 文稿: {txt}")
     except KeyboardInterrupt:
         print("\n[abort] 已中断", file=sys.stderr)
         sys.exit(130)
