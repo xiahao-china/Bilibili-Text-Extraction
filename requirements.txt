@@ -1,0 +1,4 @@
+yt-dlp>=2025.1.1
+faster-whisper>=1.1.0
+nvidia-cublas-cu12>=12.1.3.1   # ctranslate2 的 CUDA 12 runtime 库
+nvidia-cudnn-cu12>=9.1.0.70    # cuDNN 9(ctranslate2 可选依赖)

@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行产物(下载的视频/音频/文稿)
+output/
+
+# 系统
+.DS_Store
